@@ -1,0 +1,43 @@
+@import "tailwindcss" source(none);
+@source "../Views";
+@source "../wwwroot/app.js";
+
+@plugin "daisyui" {
+    themes: light --default;
+}
+
+@plugin "daisyui/theme" {
+    name: "light";
+    default: true;
+    --color-primary: #7853eb;
+    --color-primary-content: white;
+    --color-base-200: #f8f9fd;
+    --color-base-300: #e5e7ef;
+    --color-base-content: #191a2e;
+    --depth: 0;
+    --radius-field: 0.65rem;
+    --radius-box: 1.25rem;
+}
+
+@layer base {
+    button:enabled, a[href], label[for], input[type="checkbox"]:enabled {
+        cursor: pointer;
+    }
+}
+
+@font-face {
+    font-family: Inter;
+    src: url('/inter.woff2') format('woff2');
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+@theme {
+    --font-sans: Inter, system-ui, sans-serif;
+    --text-caption: 0.8125rem;
+    --text-intro: 0.9375rem;
+    --text-brand: 1.375rem;
+    --text-brand-lg: 1.625rem;
+    --text-heading: 2rem;
+    --color-muted: #687084;
+}

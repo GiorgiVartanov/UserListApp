@@ -1,0 +1,14 @@
+{
+  "name": "user-list-app",
+  "private": true,
+  "scripts": {
+    "build": "node Styles/assets.mjs && tailwindcss -i Styles/app.css -o wwwroot/app.css --minify"
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "^6.0.1",
+    "@tailwindcss/cli": "^4.3.5",
+    "daisyui": "^5.8.3",
+    "lucide-static": "^1.97.0",
+    "tailwindcss": "^4.3.5"
+  }
+}

@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@ViewData["Title"] · User List App</title>
+    <link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="~/app.css" asp-append-version="true">
+    <script src="~/app.js" asp-append-version="true" defer></script>
+</head>
+<body class="min-h-dvh bg-base-200 text-base-content antialiased **:shadow-none **:text-shadow-none">
+    @RenderBody()
+    <partial name="_Toasts" />
+</body>
+</html>

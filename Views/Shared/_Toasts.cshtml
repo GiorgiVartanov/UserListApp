@@ -1,0 +1,31 @@
+@{
+    var error = TempData["Error"] as string;
+    var success = TempData["Success"] as string;
+    if (!ViewData.ModelState.IsValid)
+    {
+        var messages = ViewData.ModelState.Values.SelectMany(entry => entry.Errors)
+            .Select(item => item.ErrorMessage).Where(message => message.Length > 0).Distinct();
+        error = string.Join(" ", messages);
+        if (error.Length == 0)
+            error = "Please check the form and try again.";
+    }
+}
+@if (error != null || success != null)
+{
+    <div class="toast toast-bottom toast-end z-50 max-w-9/10 p-0" id="notification">
+        <div class="alert grid grid-cols-[auto_1fr_auto] w-full max-w-sm gap-3 border-base-300 bg-base-100 text-sm text-base-content" role="@(error != null ? "alert" : "status")">
+            @if (error != null)
+            {
+                <svg class="size-5 text-rose-600"><use href="/icons.svg#circle-alert"/></svg>
+            }
+            else
+            {
+                <svg class="size-5 text-emerald-600"><use href="/icons.svg#circle-check"/></svg>
+            }
+            <span class="whitespace-normal">@(error ?? success)</span>
+            <button type="button" class="btn btn-square btn-ghost btn-xs" aria-label="Dismiss notification" title="Dismiss notification">
+                <svg class="size-4"><use href="/icons.svg#x"/></svg>
+            </button>
+        </div>
+    </div>
+}

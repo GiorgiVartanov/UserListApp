@@ -1,0 +1,140 @@
+@model DirectoryViewModel
+@{
+    ViewData["Title"] = "Users";
+    var columns = new[] { ("name", "Name"), ("email", "Email address"), ("login", "Last login"), ("state", "Status") };
+    var unverified = Model.Members.Count(member => !member.Verified);
+}
+<header class="bg-base-100 border-b border-base-300">
+    <div class="navbar mx-auto h-19 w-23/25 max-w-295 justify-between px-0">
+        <partial name="_Brand" />
+        <div class="flex items-center gap-3">
+            <div class="hidden sm:block max-w-60">
+                <div class="font-semibold text-sm truncate">@Model.Current.Name</div>
+                <div class="text-muted text-xs truncate mt-0.5">@Model.Current.Email</div>
+            </div>
+            <div class="sm:border-l sm:border-base-300 sm:pl-3 sm:ml-2">
+                <button type="submit" form="sign-out" class="btn btn-square btn-ghost btn-sm text-muted hover:text-primary" title="Sign out" aria-label="Sign out"><svg class="size-4.5 shrink-0"><use href="/icons.svg#log-out"/></svg></button>
+            </div>
+        </div>
+    </div>
+</header>
+<form id="sign-out" method="post" asp-action="Logout"></form>
+<main class="w-23/25 max-w-295 mx-auto pt-8 sm:pt-12 pb-12">
+    <div class="mb-6 flex items-center gap-3">
+        <h1 class="text-heading font-bold leading-tight tracking-tight">Users</h1>
+        <span class="badge badge-primary badge-soft font-semibold">@Model.Members.Count</span>
+        @if (!Model.Current.Verified)
+        {
+            <form method="post" asp-action="Resend" class="ml-auto">
+                <button class="link link-primary link-hover text-sm font-semibold" title="Send another confirmation link to @Model.Current.Email">Resend confirmation</button>
+            </form>
+        }
+    </div>
+    <form method="post" asp-action="Apply" id="directory" class="card card-border overflow-hidden border-base-300 bg-base-100">
+        <div role="toolbar" aria-label="User actions" class="flex flex-wrap items-center gap-2 p-4 sm:gap-2.5 sm:px-6">
+            <button class="btn btn-primary max-sm:gap-1 max-sm:px-2 max-sm:text-xs" id="toggle-block" name="operation" value="block" title="Block selected users" disabled>
+                <svg class="size-4.5 shrink-0"><use href="/icons.svg#lock"/></svg>
+                <span>Block</span>
+            </button>
+            <span class="tooltip tooltip-bottom" data-tip="Unblock selected users">
+                <button class="btn btn-square bg-base-100 border-base-300" id="unblock" name="operation" value="unblock" aria-label="Unblock selected users" disabled>
+                    <svg class="size-4.5"><use href="/icons.svg#lock-open"/></svg>
+                </button>
+            </span>
+            <span class="tooltip tooltip-bottom" data-tip="Delete selected users">
+                <button class="btn btn-square btn-error btn-outline enabled:hover:text-white enabled:hover:bg-rose-600 enabled:hover:border-rose-600" name="operation" value="delete" aria-label="Delete selected users" disabled>
+                    <svg class="size-4.5"><use href="/icons.svg#trash-2"/></svg>
+                </button>
+            </span>
+            <span class="tooltip tooltip-bottom max-sm:tooltip-left" data-tip="Delete all unverified users">
+                <button class="btn btn-square btn-error btn-outline enabled:hover:text-white enabled:hover:bg-rose-600 enabled:hover:border-rose-600" name="operation" value="delete-unverified"
+                        aria-label="Delete all unverified users" data-count="@unverified" data-self="@(!Model.Current.Verified ? "yes" : "no")" disabled="@(unverified == 0)">
+                    <svg class="size-4.5"><use href="/icons.svg#mail-x"/></svg>
+                </button>
+            </span>
+            <span class="ml-auto text-sm text-muted max-sm:text-xs" id="selected" aria-live="polite">0 selected</span>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="table whitespace-nowrap max-sm:block max-sm:[&_td]:p-0 max-sm:[&_th]:p-0">
+                <thead class="bg-base-200 text-caption text-base-content/75 max-sm:block">
+                    <tr class="flex items-center justify-between gap-1 border-t border-base-300 px-4 py-3 sm:table-row">
+                        <th class="w-8.5 sm:w-16 sm:px-6"><input type="checkbox" class="checkbox checkbox-primary checkbox-sm" id="all" title="Select or deselect all users" aria-label="Select all users"></th>
+                        @foreach (var (key, label) in columns)
+                        {
+                            <th scope="col" class="group sm:py-3.5 sm:pr-6" aria-sort="@(key == "login" ? "descending" : null)">
+                                <button class="flex items-center gap-1 text-xs font-semibold hover:text-primary sm:gap-1.5 sm:text-caption" type="button" data-sort="@key" title="Sort by @label">
+                                    @if (key == "email")
+                                    {
+                                        <span class="sm:hidden">Email</span><span class="hidden sm:inline">@label</span>
+                                    }
+                                    else
+                                    {
+                                        @label
+                                    }
+                                    <svg class="hidden size-3.5 text-primary group-aria-[sort=descending]:block group-aria-[sort=ascending]:block group-aria-[sort=ascending]:rotate-180"><use href="/icons.svg#arrow-down"/></svg>
+                                </button>
+                            </th>
+                        }
+                    </tr>
+                </thead>
+                <tbody class="max-sm:block">
+                    @foreach (var member in Model.Members)
+                    {
+                        <tr class="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-y-1 border-t border-base-300 px-4 py-3 hover:bg-violet-50/50 has-checked:bg-violet-50 sm:table-row" data-name="@member.Name" data-email="@member.Email" data-login="@member.LastLogin?.ToString("O")" data-state="@member.Status">
+                            <td class="row-span-3 w-8.5 sm:w-16 sm:px-6"><input name="ids" type="checkbox" class="checkbox checkbox-primary checkbox-sm" value="@member.Id" aria-label="Select @member.Email"></td>
+                            <td class="min-w-0 sm:py-4 sm:pr-6">
+                                <div class="flex items-center gap-3 font-medium group-data-[state=Blocked]:text-muted group-data-[state=Blocked]:line-through">
+                                    <span class="truncate sm:max-w-60" title="@member.Name">@member.Name</span>
+                                    @if (member.Id == Model.Current.Id)
+                                    {
+                                        <span class="text-primary text-xs font-semibold">You</span>
+                                    }
+                                </div>
+                            </td>
+                            <td class="col-start-2 col-end-4 truncate text-caption text-muted sm:text-sm sm:pr-6">@member.Email</td>
+                            <td class="col-start-2 col-end-4 truncate text-caption text-muted sm:text-sm sm:text-inherit sm:pr-6">
+                                <span class="sm:hidden">Last login </span>
+                                @if (member.LastLogin is DateTime login)
+                                {
+                                    <time datetime="@login.ToString("O")">@login.ToString("yyyy-MM-dd HH:mm") UTC</time>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Never</span>
+                                }
+                            </td>
+                            @{
+                                var badge = member.Status switch
+                                {
+                                    "Active" => "badge-success text-emerald-800",
+                                    "Blocked" => "badge-error text-rose-800",
+                                    _ => "badge-warning text-amber-800"
+                                };
+                            }
+                            <td class="row-start-1 col-start-3 sm:pr-6">
+                                <span class="badge badge-soft badge-sm gap-1.5 rounded-full before:size-1.5 before:rounded-full before:bg-current @badge">@member.Status</span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="flex items-center justify-between border-t border-base-300 px-4 py-4 text-sm text-muted sm:px-6">
+            <span id="summary" aria-live="polite"></span>
+            <div class="join">
+                <button type="button" class="btn btn-square join-item" id="previous" title="Previous page" aria-label="Previous page"><svg class="size-4.5 shrink-0"><use href="/icons.svg#chevron-left"/></svg></button>
+                <button type="button" class="btn btn-square join-item" id="next" title="Next page" aria-label="Next page"><svg class="size-4.5 shrink-0"><use href="/icons.svg#chevron-right"/></svg></button>
+            </div>
+        </div>
+    </form>
+    <dialog id="confirm" class="modal" aria-labelledby="confirm-title">
+        <div class="modal-box w-9/10 max-w-sm">
+            <h2 id="confirm-title" class="text-xl font-bold mb-3">Delete users?</h2>
+            <p class="text-muted text-sm" id="warning"></p>
+            <div class="modal-action">
+                <button class="btn" id="cancel">Cancel</button>
+                <button class="btn btn-error text-white bg-rose-600 border-rose-600 hover:bg-rose-700 hover:text-white" id="remove" type="submit" form="directory" name="operation" value="delete">Delete</button>
+            </div>
+        </div>
+    </dialog>
+</main>

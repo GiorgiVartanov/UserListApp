@@ -1,0 +1,46 @@
+@model AccountViewModel
+@{
+    var register = Model.Registering;
+    ViewData["Title"] = register ? "Create account" : "Sign in";
+}
+<main class="grid min-h-dvh place-items-center bg-base-200 px-4 py-10">
+    <section class="w-full max-w-116">
+        <div class="flex justify-center mb-8"><partial name="_Brand" /></div>
+        <div class="card card-border border-base-300 bg-base-100">
+            <div class="card-body gap-0 p-6 sm:p-10">
+                <h1 class="mb-2 text-center text-heading font-bold tracking-tight">@(register ? "Create account" : "Welcome back")</h1>
+                <p class="text-muted text-center text-intro">@(register ? "Enter your details to get started." : "Sign in to your account to continue.")</p>
+                <form asp-action="@(register ? "Register" : "Login")" method="post" novalidate class="mt-8 grid gap-5.5">
+                    @if (register)
+                    {
+                        <div>
+                            <label class="label text-sm font-semibold text-base-content" asp-for="FullName">Full name</label>
+                            <input class="input mt-2 h-12 w-full gap-3 focus-within:input-primary" asp-for="FullName" placeholder="Enter your full name" autocomplete="name" required maxlength="100">
+                        </div>
+                    }
+                    <div>
+                        <label class="label text-sm font-semibold text-base-content" asp-for="Email">Email address</label>
+                        <div class="input mt-2 h-12 w-full gap-3 focus-within:input-primary">
+                            <svg class="size-5 text-muted"><use href="/icons.svg#mail"/></svg>
+                            <input class="grow min-w-0" asp-for="Email" type="email" placeholder="you@example.com" required maxlength="254" autocomplete="email">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="label text-sm font-semibold text-base-content" asp-for="Password">Password</label>
+                        <div class="input mt-2 h-12 w-full gap-3 focus-within:input-primary">
+                            <svg class="size-5 text-muted"><use href="/icons.svg#lock"/></svg>
+                            <input class="grow min-w-0" asp-for="Password" type="password" placeholder="@(register ? "Create a password" : "Enter your password")" required autocomplete="@(register ? "new-password" : "current-password")">
+                        </div>
+                    </div>
+                    <button class="btn btn-primary btn-lg mt-1 text-base" type="submit">
+                        @(register ? "Create account" : "Sign in") <svg class="size-4.75 shrink-0"><use href="/icons.svg#arrow-right"/></svg>
+                    </button>
+                </form>
+                <p class="mt-7 text-center text-sm text-muted">
+                    @(register ? "Already have an account?" : "Don’t have an account?")
+                    <a class="ml-1 link link-primary link-hover font-semibold" asp-action="@(register ? "Login" : "Register")">@(register ? "Sign in" : "Create account")</a>
+                </p>
+            </div>
+        </div>
+    </section>
+</main>
