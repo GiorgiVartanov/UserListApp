@@ -10,22 +10,13 @@
             error = "Please check the form and try again.";
     }
 }
-@if (error != null || success != null)
-{
-    <div class="toast toast-bottom toast-end z-50 max-w-9/10 p-0" id="notification">
-        <div class="alert grid grid-cols-[auto_1fr_auto] w-full max-w-sm gap-3 border-base-300 bg-base-100 text-sm text-base-content" role="@(error != null ? "alert" : "status")">
-            @if (error != null)
-            {
-                <svg class="size-5 text-rose-600"><use href="/icons.svg#circle-alert"/></svg>
-            }
-            else
-            {
-                <svg class="size-5 text-emerald-600"><use href="/icons.svg#circle-check"/></svg>
-            }
-            <span class="whitespace-normal">@(error ?? success)</span>
-            <button type="button" class="btn btn-square btn-ghost btn-xs" aria-label="Dismiss notification" title="Dismiss notification">
-                <svg class="size-4"><use href="/icons.svg#x"/></svg>
-            </button>
-        </div>
+<div class="toast toast-bottom toast-end z-50 max-w-9/10 p-0" id="notification" hidden="@(error == null && success == null)">
+    <div class="alert group grid grid-cols-[auto_1fr_auto] w-full max-w-sm gap-3 border-base-300 bg-base-100 text-sm text-base-content" role="@(error != null ? "alert" : "status")">
+        <svg class="size-5 text-rose-600 group-[:not([role=alert])]:hidden"><use href="/icons.svg#circle-alert"/></svg>
+        <svg class="size-5 text-emerald-600 group-[[role=alert]]:hidden"><use href="/icons.svg#circle-check"/></svg>
+        <span class="whitespace-normal">@(error ?? success)</span>
+        <button type="button" class="btn btn-square btn-ghost btn-xs" aria-label="Dismiss notification" title="Dismiss notification">
+            <svg class="size-4"><use href="/icons.svg#x"/></svg>
+        </button>
     </div>
-}
+</div>

@@ -4,6 +4,7 @@ node_modules/
 .local-tools/
 .vercel/
 .env*
+!.env.example
 *.user
 wwwroot/app.css
 wwwroot/inter.woff2

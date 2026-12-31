@@ -27,16 +27,21 @@ public class UsersController(Users users, ConfirmationMail mail) : Controller
     [HttpPost("/resend")]
     public async Task<IActionResult> Resend()
     {
-        var current = (await users.List()).Find(member => member.Id == CurrentId);
+        var current = await users.ConfirmationRecipient(CurrentId);
 
-        if (current is null || current.Blocked)
+        if (current is null)
             return await SignOutUser("/login?status=revoked");
-        if (current.Verified)
-            TempData["Success"] = "Your email is already verified.";
-        else if (await mail.Send(current.Id, current.Email))
-            TempData["Success"] = "Confirmation email sent. Check your inbox.";
-        else
-            TempData["Error"] = "We couldn’t send the confirmation email. Please try again later.";
+
+        var (email, verified) = current.Value;
+        var sent = verified || await mail.Send(CurrentId, email);
+        var message = verified ? "Your email is already verified."
+            : sent ? "Confirmation email sent. Check your inbox."
+            : "We couldn’t send the confirmation email. Please try again later.";
+
+        if (Request.Headers.Accept == "application/json")
+            return Json(new { success = sent, message });
+
+        TempData[sent ? "Success" : "Error"] = message;
 
         return RedirectToAction(nameof(Index));
     }

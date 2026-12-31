@@ -1,25 +1,68 @@
 const toast = document.querySelector("#notification")
 
-if (toast) {
-  const timeout = toast.querySelector('[role="alert"]') ? 9000 : 5500
-  let timer = setTimeout(() => toast.remove(), timeout)
+let timer
 
-  toast.addEventListener("pointerenter", () => clearTimeout(timer))
-  toast.addEventListener("pointerleave", () => {
-    timer = setTimeout(() => toast.remove(), timeout)
-  })
-  toast.querySelector("button").addEventListener("click", () => {
-    clearTimeout(timer)
-    toast.remove()
-  })
+function scheduleDismissal() {
+  clearTimeout(timer)
+  const timeout = toast.querySelector('[role="alert"]') ? 9000 : 5500
+  timer = setTimeout(() => toast.hidden = true, timeout)
 }
+
+function showToast(message, success) {
+  toast.querySelector(".alert").setAttribute("role", success ? "status" : "alert")
+  toast.querySelector("span").textContent = message
+  toast.hidden = false
+  scheduleDismissal()
+}
+
+toast.addEventListener("pointerenter", () => clearTimeout(timer))
+toast.addEventListener("pointerleave", scheduleDismissal)
+toast.querySelector("button").addEventListener("click", () => {
+  clearTimeout(timer)
+  toast.hidden = true
+})
+
+if (!toast.hidden) scheduleDismissal()
+
+const resend = document.querySelector("#resend-confirmation")
+resend?.addEventListener("submit", async event => {
+  event.preventDefault()
+  const button = resend.querySelector("button")
+  button.disabled = true
+  try {
+    const response = await fetch(resend.action, {
+      method: "POST",
+      headers: { Accept: "application/json" },
+      body: new FormData(resend)
+    })
+
+    if (response.redirected) {
+      window.location.assign(response.url)
+
+      return
+    }
+
+    if (!response.ok) {
+      showToast("Could not resend confirmation. Refresh the page and try again.", false)
+
+      return
+    }
+
+    const { message, success } = await response.json()
+    showToast(message, success)
+  } catch {
+    showToast("Could not reach the app. Check your connection and try again.", false)
+  } finally {
+    button.disabled = false
+  }
+})
 
 const directory = document.querySelector("#directory")
 
 if (directory) {
   const rows = Array.from(directory.querySelectorAll("tbody tr"))
   const all = document.querySelector("#all")
-  const toggleBlock = directory.querySelector("#toggle-block")
+  const block = directory.querySelector("#block")
   const unblock = directory.querySelector("#unblock")
   const previous = document.querySelector("#previous")
   const next = document.querySelector("#next")
@@ -41,19 +84,12 @@ if (directory) {
     const blocked = directory.querySelectorAll(
       'tbody tr[data-state="Blocked"] input:checked',
     ).length
-    const allBlocked = count > 0 && blocked === count
 
     all.checked = count > 0 && count === rows.length
     all.disabled = rows.length === 0
     document.querySelector("#selected").textContent = count + " selected"
 
-    toggleBlock.disabled = count === 0
-    toggleBlock.value = allBlocked ? "unblock" : "block"
-    toggleBlock.title = allBlocked ? "Unblock selected users" : "Block selected users"
-    toggleBlock.querySelector("span").textContent = allBlocked ? "Unblock" : "Block"
-    toggleBlock
-      .querySelector("use")
-      .setAttribute("href", allBlocked ? "/icons.svg#lock-open" : "/icons.svg#lock")
+    block.disabled = count === blocked
     unblock.disabled = blocked === 0
     directory.querySelector('[value="delete"]').disabled = count === 0
   }

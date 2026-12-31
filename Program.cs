@@ -7,9 +7,12 @@ using Microsoft.AspNetCore.Mvc;
 using UserListApp.Models;
 using UserListApp.Services;
 
+DotNetEnv.Env.NoClobber().Load();
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Logging.ClearProviders().AddConsole().AddFilter("Microsoft.AspNetCore", LogLevel.Warning);
+builder.Logging.ClearProviders()
+    .AddSimpleConsole(options => options.SingleLine = true)
+    .AddFilter("Microsoft.AspNetCore", LogLevel.Warning);
 
 if (int.TryParse(builder.Configuration["PORT"], out var port))
     builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
@@ -17,7 +20,7 @@ if (int.TryParse(builder.Configuration["PORT"], out var port))
 var database = Database.Connect(builder.Configuration);
 builder.Services.AddSingleton(_ => database);
 builder.Services.AddSingleton<Users>();
-builder.Services.AddHttpClient<ConfirmationMail>(client => client.Timeout = TimeSpan.FromSeconds(10));
+builder.Services.AddSingleton<ConfirmationMail>();
 builder.Services.AddDataProtection().SetApplicationName("UserListApp");
 builder.Services.Configure<KeyManagementOptions>(options => options.XmlRepository = new DatabaseKeys(database));
 builder.Services.AddControllersWithViews(options =>

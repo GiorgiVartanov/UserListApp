@@ -78,6 +78,18 @@ public sealed class Users(NpgsqlDataSource db)
         return (bool)(await command.ExecuteScalarAsync())!;
     }
 
+    public async Task<(string Email, bool Verified)?> ConfirmationRecipient(long id)
+    {
+        await using var command = db.CreateCommand("SELECT email, verified FROM users WHERE id = $1 AND NOT blocked");
+        command.Parameters.AddWithValue(id);
+        await using var row = await command.ExecuteReaderAsync();
+
+        if (!await row.ReadAsync())
+            return null;
+
+        return (row.GetString(0), row.GetBoolean(1));
+    }
+
     public async Task<bool> Verify(long id)
     {
         await using var command = db.CreateCommand("UPDATE users SET verified = true WHERE id = $1");

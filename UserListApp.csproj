@@ -6,6 +6,8 @@
     <DefaultItemExcludes>$(DefaultItemExcludes);.local-tools/**;node_modules/**</DefaultItemExcludes>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="DotNetEnv" Version="3.2.0" />
+    <PackageReference Include="MailKit" Version="5.2.1" />
     <PackageReference Include="Npgsql" Version="10.0.4" />
     <EmbeddedResource Include="Models/schema.sql" />
   </ItemGroup>

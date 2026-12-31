@@ -25,28 +25,29 @@
         <span class="badge badge-primary badge-soft font-semibold">@Model.Members.Count</span>
         @if (!Model.Current.Verified)
         {
-            <form method="post" asp-action="Resend" class="ml-auto">
+            <form method="post" asp-action="Resend" id="resend-confirmation" class="ml-auto">
                 <button class="link link-primary link-hover text-sm font-semibold" title="Send another confirmation link to @Model.Current.Email">Resend confirmation</button>
             </form>
         }
     </div>
-    <form method="post" asp-action="Apply" id="directory" class="card card-border overflow-hidden border-base-300 bg-base-100">
-        <div role="toolbar" aria-label="User actions" class="flex flex-wrap items-center gap-2 p-4 sm:gap-2.5 sm:px-6">
-            <button class="btn btn-primary max-sm:gap-1 max-sm:px-2 max-sm:text-xs" id="toggle-block" name="operation" value="block" title="Block selected users" disabled>
-                <svg class="size-4.5 shrink-0"><use href="/icons.svg#lock"/></svg>
-                <span>Block</span>
-            </button>
-            <span class="tooltip tooltip-bottom" data-tip="Unblock selected users">
+    <form method="post" asp-action="Apply" id="directory" class="card card-border border-base-300 bg-base-100">
+        <div role="toolbar" aria-label="User actions" class="flex flex-wrap items-center gap-2 border-b border-base-300 p-4 sm:gap-2.5 sm:px-6">
+            <span class="tooltip tooltip-top max-sm:before:[--tt-trans:-25%]" data-tip="Block selected users">
+                <button class="btn btn-primary max-sm:gap-1 max-sm:px-2 max-sm:text-xs" id="block" name="operation" value="block" disabled>
+                    <svg class="size-4.5 shrink-0"><use href="/icons.svg#lock"/></svg>Block
+                </button>
+            </span>
+            <span class="tooltip tooltip-top" data-tip="Unblock selected users">
                 <button class="btn btn-square bg-base-100 border-base-300" id="unblock" name="operation" value="unblock" aria-label="Unblock selected users" disabled>
                     <svg class="size-4.5"><use href="/icons.svg#lock-open"/></svg>
                 </button>
             </span>
-            <span class="tooltip tooltip-bottom" data-tip="Delete selected users">
+            <span class="tooltip tooltip-top" data-tip="Delete selected users">
                 <button class="btn btn-square btn-error btn-outline enabled:hover:text-white enabled:hover:bg-rose-600 enabled:hover:border-rose-600" name="operation" value="delete" aria-label="Delete selected users" disabled>
                     <svg class="size-4.5"><use href="/icons.svg#trash-2"/></svg>
                 </button>
             </span>
-            <span class="tooltip tooltip-bottom max-sm:tooltip-left" data-tip="Delete all unverified users">
+            <span class="tooltip tooltip-top max-sm:before:[--tt-trans:-70%]" data-tip="Delete all unverified users">
                 <button class="btn btn-square btn-error btn-outline enabled:hover:text-white enabled:hover:bg-rose-600 enabled:hover:border-rose-600" name="operation" value="delete-unverified"
                         aria-label="Delete all unverified users" data-count="@unverified" data-self="@(!Model.Current.Verified ? "yes" : "no")" disabled="@(unverified == 0)">
                     <svg class="size-4.5"><use href="/icons.svg#mail-x"/></svg>
@@ -57,7 +58,7 @@
         <div class="overflow-x-auto">
             <table class="table whitespace-nowrap max-sm:block max-sm:[&_td]:p-0 max-sm:[&_th]:p-0">
                 <thead class="bg-base-200 text-caption text-base-content/75 max-sm:block">
-                    <tr class="flex items-center justify-between gap-1 border-t border-base-300 px-4 py-3 sm:table-row">
+                    <tr class="flex items-center justify-between gap-1 px-4 py-3 sm:table-row">
                         <th class="w-8.5 sm:w-16 sm:px-6"><input type="checkbox" class="checkbox checkbox-primary checkbox-sm" id="all" title="Select or deselect all users" aria-label="Select all users"></th>
                         @foreach (var (key, label) in columns)
                         {
@@ -104,6 +105,7 @@
                                 }
                             </td>
                             @{
+                                var statusTip = member.Status == "Unverified" ? "This user hasn't confirmed their email." : null;
                                 var badge = member.Status switch
                                 {
                                     "Active" => "badge-success text-emerald-800",
@@ -112,7 +114,10 @@
                                 };
                             }
                             <td class="row-start-1 col-start-3 sm:pr-6">
-                                <span class="badge badge-soft badge-sm gap-1.5 rounded-full before:size-1.5 before:rounded-full before:bg-current @badge">@member.Status</span>
+                                <span class="tooltip tooltip-top before:max-w-52 before:right-0 before:left-auto before:[--tt-trans:0%] data-tip:cursor-help"
+                                      data-tip="@statusTip" tabindex="@(statusTip != null ? "0" : null)" aria-description="@statusTip">
+                                    <span class="badge badge-soft badge-sm gap-1.5 rounded-full before:size-1.5 before:rounded-full before:bg-current @badge">@member.Status</span>
+                                </span>
                             </td>
                         </tr>
                     }

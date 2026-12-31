@@ -2,6 +2,7 @@
   "name": "user-list-app",
   "private": true,
   "scripts": {
+    "start": "dotnet run",
     "build": "node Styles/assets.mjs && tailwindcss -i Styles/app.css -o wwwroot/app.css --minify"
   },
   "devDependencies": {
